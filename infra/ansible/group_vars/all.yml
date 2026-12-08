@@ -22,6 +22,8 @@ trusted_networks: "{{ trusted_lan_hosts + (['100.64.0.0/10'] if tailscale_enable
 # or once by hand: ssh -t <server> sudo tailscale up
 tailscale_enabled: true
 tailscale_hostname: homelab
+# false: SSH over Tailscale reaches the normal sshd (keys only, roles/ssh).
+tailscale_ssh: false
 
 # --- Host tuning (old laptop with an SSD) ---
 laptop_ignore_lid: true    # keep running with the lid closed

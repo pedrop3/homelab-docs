@@ -113,7 +113,7 @@ Optional Ollama settings for `homelab.tfvars` (defaults in [`tofu/ollama/variabl
 | `ssh` | Login with SSH keys only, no root login. Stops with an error if your key isn't on the server, so it can't lock you out |
 | `firewall` | `ufw` blocks incoming traffic except SSH from `trusted_networks` and Tailscale's UDP port 41641. Also filters Docker-published ports (see [Security](#security)) |
 | `docker` | Docker Engine from Docker's repo, rotated container logs, your user in the `docker` group |
-| `tailscale` | On by default. Private access from your phone and Mac outside the house. Set `tailscale_enabled: false` in `all.yml` to skip it |
+| `tailscale` | On by default. Private access from your phone and Mac outside the house. Set `tailscale_enabled: false` in `all.yml` to skip it. Keeps Tailscale SSH off (`tailscale_ssh: false`), so SSH over Tailscale uses your key like on the LAN |
 
 ## Models on this hardware
 
@@ -156,4 +156,5 @@ Never forward port 11434 on the router: the Ollama API has no password.
 | SSH times out from the LAN | The Mac's IP probably changed, so the firewall drops it. Get its old IP back from the router, or connect over Tailscale, then update `trusted_lan_hosts` and run `make host` |
 | After a reinstall, models are missing or `make ollama` complains about the old container | You skipped `make reinstalled`. Run it, then `make ollama` |
 | An app can't reach Ollama | Check that the device's IP is in `trusted_lan_hosts` and that `bind_address` isn't `127.0.0.1`. After changing either one, run `make host` or `make ollama` respectively |
+| SSH over Tailscale closes right after connecting (`end of file` in Termius, banner `SSH-2.0-Tailscale`) | Tailscale SSH was switched on by hand and its policy doesn't allow you. Run `make host` from the LAN: it turns it back off |
 | Tailscale is installed but not logged in | `TS_AUTHKEY=tskey-... make host`, or `ssh -t <user>@<server-ip> sudo tailscale up` |

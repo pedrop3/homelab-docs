@@ -60,3 +60,19 @@
   when:
     - (tailscale_status.stdout | default('{}', true) | from_json).BackendState | default('') != 'Running'
     - lookup('ansible.builtin.env', 'TS_AUTHKEY') | length == 0
+
+# Tailscale SSH can be switched on by hand (`tailscale set --ssh`). Ansible
+# keeps it at tailscale_ssh, so a manual change is undone on the next run.
+- name: Read Tailscale's settings
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode or 'tailscale' in ansible_facts.packages  # dry run: skip until tailscale is installed
+
+- name: Set Tailscale SSH to tailscale_ssh
+  ansible.builtin.command: tailscale set --ssh={{ tailscale_ssh | bool | lower }}
+  changed_when: true
+  when:
+    - tailscale_prefs is not skipped
+    - (tailscale_prefs.stdout | from_json).RunSSH | default(false) | bool != tailscale_ssh | bool
